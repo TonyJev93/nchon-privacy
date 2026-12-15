@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>N촌 가족 모임 초대</title>
+<meta property="og:title" content="N촌 가족 모임에 초대받았어요" />
+<meta property="og:description" content="우리 가족 가계도를 함께 채워요." />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, sans-serif;
+    color: #0B0C0E; background: #fff;
+  }
+  .wrap { width: 100%; max-width: 420px; padding: 40px 24px; text-align: center; }
+  p.logo { color: #0B0C0E; font-size: 30px; font-weight: 800; letter-spacing: -1px; margin: 0 0 6px; }
+  .tag { color: #6B7280; font-size: 14px; margin: 0 0 36px; }
+  h1 { font-size: 22px; margin: 0 0 8px; letter-spacing: -0.4px; }
+  p { color: #4B5563; font-size: 15px; line-height: 1.6; margin: 0; }
+  .code {
+    margin: 28px 0 8px; padding: 18px; border-radius: 16px; background: #F3F5F9;
+    font-size: 28px; font-weight: 700; letter-spacing: 6px; font-variant-numeric: tabular-nums;
+  }
+  .copy { background: none; border: 0; color: #2563EB; font-size: 14px; cursor: pointer; padding: 6px; }
+  .btn {
+    display: block; margin-top: 12px; padding: 16px; border-radius: 14px; text-decoration: none;
+    font-size: 16px; font-weight: 700;
+  }
+  .primary { background: #0B0C0E; color: #fff; margin-top: 28px; }
+  .secondary { background: #F3F5F9; color: #0B0C0E; }
+  .steps { padding-left: 38px !important; text-align: left; margin-top: 32px; padding: 18px 20px; border: 1px solid #E5E7EB; border-radius: 14px; }
+  .steps li { font-size: 14px; color: #4B5563; margin: 6px 0; line-height: 1.5; }
+  .err { color: #B91C1C; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="logo">N촌</p>
+  <p class="tag">우리 가족, 몇 촌일까?</p>
+
+  <div id="ok" hidden>
+    <h1>가족 모임에 초대받았어요</h1>
+    <p>N촌 앱에서 아래 코드로 참여하면<br />가족 가계도를 함께 볼 수 있어요.</p>
+    <div class="code" id="code"></div>
+    <button class="copy" id="copy" type="button">코드 복사</button>
+    <a class="btn primary" id="open" href="#">N촌 앱에서 열기</a>
+    <a class="btn secondary" id="store" href="https://apps.apple.com/app/id6841209582">앱 설치하기</a>
+    <ol class="steps">
+      <li>N촌 앱을 설치하고 열어요.</li>
+      <li>로그인 화면에서 <b>초대 코드가 있어요</b>를 눌러요.</li>
+      <li>위 코드를 붙여 넣으면 끝!</li>
+    </ol>
+  </div>
+
+  <div id="bad" hidden>
+    <h1>초대 코드를 찾지 못했어요</h1>
+    <p class="err">링크가 잘렸을 수 있어요. 초대한 가족에게 코드를 다시 받아 주세요.</p>
+    <a class="btn secondary" href="https://apps.apple.com/app/id6841209582" id="store2">N촌 앱 설치하기</a>
+  </div>
+</div>
+<script>
+  (function () {
+    var ALPHA = /[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}-?[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}/;
+    var raw = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
+    var m = ALPHA.exec(raw);
+    var ua = navigator.userAgent || '';
+    var android = /Android/i.test(ua);
+    var storeUrl = android
+      ? 'https://play.google.com/store/apps/details?id=com.tonyjev93.gajokmoim'
+      : 'https://apps.apple.com/app/id6841209582';
+    document.getElementById('store2').href = storeUrl;
+    if (!m) { document.getElementById('bad').hidden = false; return; }
+    var code = m[0].replace('-', '');
+    var pretty = code.slice(0, 4) + '-' + code.slice(4);
+    document.getElementById('ok').hidden = false;
+    document.getElementById('code').textContent = pretty;
+    document.getElementById('store').href = storeUrl;
+    document.getElementById('open').href = 'nchon://join?code=' + code;
+    document.getElementById('copy').onclick = function () {
+      var btn = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(pretty) : Promise.reject())
+        .then(function () { btn.textContent = '복사했어요'; })
+        .catch(function () { btn.textContent = pretty; });
+    };
+  })();
+</script>
+</body>
+</html>
