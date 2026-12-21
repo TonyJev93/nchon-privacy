@@ -41,13 +41,13 @@
   <p class="tag">우리 가족, 몇 촌일까?</p>
 
   <div id="ok" hidden>
-    <h1>가족 모임에 초대받았어요</h1>
-    <p>N촌 앱에서 아래 코드로 참여하면<br />가족 가계도를 함께 볼 수 있어요.</p>
+    <h1 id="title">가족 모임에 초대받았어요</h1>
+    <p id="lead">N촌 앱에서 아래 코드로 참여하면<br />가족 가계도를 함께 볼 수 있어요.</p>
     <div class="code" id="code"></div>
     <button class="copy" id="copy" type="button">코드 복사</button>
     <a class="btn primary" id="open" href="#">N촌 앱에서 열기</a>
     <a class="btn secondary" id="store" href="https://apps.apple.com/app/id6841209582">앱 설치하기</a>
-    <ol class="steps">
+    <ol class="steps" id="steps">
       <li>N촌 앱을 설치하고 열어요.</li>
       <li>로그인 화면에서 <b>초대 코드가 있어요</b>를 눌러요.</li>
       <li>위 코드를 붙여 넣으면 끝!</li>
@@ -63,7 +63,10 @@
 <script>
   (function () {
     var ALPHA = /[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}-?[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}/;
-    var raw = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
+    var q = new URLSearchParams(location.search);
+    // ?link= 는 '사돈 모임 잇기' 링크 — 두 가족 모임을 잇는 초대
+    var isLink = !!q.get('link');
+    var raw = (q.get('link') || q.get('code') || '').toUpperCase();
     var m = ALPHA.exec(raw);
     var ua = navigator.userAgent || '';
     var android = /Android/i.test(ua);
@@ -77,7 +80,15 @@
     document.getElementById('ok').hidden = false;
     document.getElementById('code').textContent = pretty;
     document.getElementById('store').href = storeUrl;
-    document.getElementById('open').href = 'nchon://join?code=' + code;
+    document.getElementById('open').href = (isLink ? 'nchon://link?code=' : 'nchon://join?code=') + code;
+    if (isLink) {
+      document.getElementById('title').textContent = '두 집안을 잇자는 초대예요';
+      document.getElementById('lead').innerHTML = '양가 가족 모임을 이으면<br />서로의 가족을 한 맵에서 볼 수 있어요.';
+      document.getElementById('steps').innerHTML =
+        '<li>N촌 앱을 열고 우리 가족 모임에 로그인해요.</li>' +
+        '<li>위 \'N촌 앱에서 열기\'를 누르거나, 모임 이름 모임 추가 &gt; 초대 코드에 위 코드를 넣어요gt; 코드로 참여에 위 코드를 넣어요.</li>' +
+        '<li>우리 모임에서 같은 사람을 고르고 동의하면 끝! (모임장·운영진만)</li>';
+    }
     document.getElementById('copy').onclick = function () {
       var btn = this;
       (navigator.clipboard ? navigator.clipboard.writeText(pretty) : Promise.reject())
