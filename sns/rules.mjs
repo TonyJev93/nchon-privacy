@@ -29,6 +29,8 @@ export function problems(post) {
     if ((ig.match(/#[^\s#]+/g) ?? []).length > 5) out.push('해시태그가 5개를 넘음');
     if (post.images.length < 1 || post.images.length > 10) out.push('인스타 사진은 1~10장');
   }
+  // 사진 작가의 Unsplash 아이디 앞에 @를 붙이면 인스타의 다른 사람이 언급된다.
+  if (/사진:.*@/.test(ig)) out.push('사진 출처에 @를 쓰면 다른 사람이 언급됨');
   if (post.threads && (!th.trim() || th.length > 500)) out.push('스레드 글은 1~500자');
   for (const w of HOLD_WORDS) if (`${ig}\n${th}`.includes(w)) out.push(`확인이 필요한 표현: ${w.trim()}`);
   return out;
