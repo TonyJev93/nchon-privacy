@@ -9,8 +9,9 @@ const USERNAME = 'nchon.app';
 const { IG_TOKEN, THREADS_TOKEN, IMAGE_BASE } = process.env;
 
 const API = {
-  instagram: { base: 'https://graph.instagram.com', v: 'v24.0', secret: IG_TOKEN, refresh: 'refresh_access_token?grant_type=ig_refresh_token' },
-  threads: { base: 'https://graph.threads.net', v: 'v1.0', secret: THREADS_TOKEN, refresh: 'refresh_access_token?grant_type=th_refresh_token' },
+  // 새 메타 앱은 통합 로그인만 되고, 여기서 받은 인스타 토큰은 만료되지 않아 갱신하지 않는다.
+  instagram: { base: 'https://graph.facebook.com', v: 'v26.0', user: '17841460944890328', secret: IG_TOKEN },
+  threads: { base: 'https://graph.threads.net', v: 'v1.0', user: 'me', secret: THREADS_TOKEN, refresh: 'refresh_access_token?grant_type=th_refresh_token' },
 };
 
 const state = existsSync(STATE) ? JSON.parse(readFileSync(STATE, 'utf8')) : { posts: {}, runs: [] };
@@ -42,6 +43,7 @@ async function call(url, params) {
 async function tokenFor(name) {
   const { base, secret, refresh } = API[name];
   if (!secret) throw new Error('연결 토큰이 없음');
+  if (!refresh) return secret;
   const saved = vault[name];
   let token = secret;
   // 비밀값을 새로 넣었으면 예전 열쇠로 잠근 토큰은 열리지 않으므로 새 값을 쓴다.
@@ -72,22 +74,22 @@ async function waitReady(url, field) {
 
 async function publish(name, post) {
   const isIg = name === 'instagram';
-  const { base, v } = API[name];
+  const { base, v, user } = API[name];
   const token = await tokenFor(name);
   const root = `${base}/${v}`;
   const auth = `access_token=${encodeURIComponent(token)}`;
-  const me = await call(`${root}/me?fields=id,username&${auth}`);
+  const me = await call(`${root}/${user}?fields=id,username&${auth}`);
   if (me.username !== USERNAME) throw new Error('연결된 계정이 nchon.app이 아님');
 
   const text = isIg ? post.instagram.caption : post.threads.text;
   const textKey = isIg ? 'caption' : 'text';
   const list = isIg ? 'media' : 'threads';
-  const recent = await call(`${root}/me/${list}?fields=id,${textKey},permalink&limit=10&${auth}`);
+  const recent = await call(`${root}/${user}/${list}?fields=id,${textKey},permalink&limit=10&${auth}`);
   const same = recent.data?.find((m) => (m[textKey] ?? '').trim() === text.trim());
   if (same) return { id: same.id, url: same.permalink, at: new Date().toISOString(), note: '이미 올라가 있어 건너뜀' };
 
   const images = (isIg ? post.images : post.threads.images ?? []).map((f) => `${IMAGE_BASE}/${post.id}/${f}`);
-  const create = (p) => call(`${root}/me/${list}`, { ...p, access_token: token });
+  const create = (p) => call(`${root}/${user}/${list}`, { ...p, access_token: token });
   const ready = (id) => waitReady(`${root}/${id}?fields=${isIg ? 'status_code' : 'status'}&${auth}`, isIg ? 'status_code' : 'status');
   const kind = isIg ? {} : { media_type: 'IMAGE' };
 
@@ -101,7 +103,7 @@ async function publish(name, post) {
     box = await create({ media_type: 'CAROUSEL', children: children.join(','), [textKey]: text });
   }
   await ready(box.id);
-  const done = await call(`${root}/me/${isIg ? 'media_publish' : 'threads_publish'}`, { creation_id: box.id, access_token: token });
+  const done = await call(`${root}/${user}/${isIg ? 'media_publish' : 'threads_publish'}`, { creation_id: box.id, access_token: token });
   const info = await call(`${root}/${done.id}?fields=permalink&${auth}`).catch(() => ({}));
   return { id: done.id, url: info.permalink, at: new Date().toISOString() };
 }
