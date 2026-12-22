@@ -33,10 +33,13 @@ function open(sealed, secret) {
   return Buffer.concat([d.update(data), d.final()]).toString('utf8');
 }
 
+// 메타 오류 문구에는 토큰이 그대로 섞여 나올 수 있고 결과 파일은 공개되므로, 길게 이어진 문자열은 지운다.
+const redact = (text) => text.replace(/[A-Za-z0-9_-]{24,}/g, '(가림)');
+
 async function call(url, params) {
   const res = await fetch(url, params ? { method: 'POST', body: new URLSearchParams(params) } : undefined);
   const body = await res.json().catch(() => ({}));
-  if (!res.ok || body.error) throw new Error(`${res.status} ${body.error?.message ?? '알 수 없는 오류'}`);
+  if (!res.ok || body.error) throw new Error(`${res.status} ${redact(body.error?.message ?? '알 수 없는 오류')}`);
   return body;
 }
 
@@ -72,14 +75,19 @@ async function waitReady(url, field) {
   throw new Error('사진 처리 시간이 너무 오래 걸림');
 }
 
-async function publish(name, post) {
-  const isIg = name === 'instagram';
+async function connect(name) {
   const { base, v, user } = API[name];
   const token = await tokenFor(name);
   const root = `${base}/${v}`;
   const auth = `access_token=${encodeURIComponent(token)}`;
   const me = await call(`${root}/${user}?fields=id,username&${auth}`);
   if (me.username !== USERNAME) throw new Error('연결된 계정이 nchon.app이 아님');
+  return { user, token, root, auth };
+}
+
+async function publish(name, post) {
+  const isIg = name === 'instagram';
+  const { user, token, root, auth } = await connect(name);
 
   const text = isIg ? post.instagram.caption : post.threads.text;
   const textKey = isIg ? 'caption' : 'text';
@@ -112,8 +120,24 @@ const posts = loadPosts(`${DIR}posts`);
 const post = dueOf(posts, state, Date.now());
 const run = { at: new Date().toISOString(), post: post?.id ?? null };
 let failed = false;
-if (!post) console.log('지금 올릴 글이 없음');
-else {
+if (!post) {
+  console.log('지금 올릴 글이 없음');
+  // 손으로 실행했을 때는 글을 올리지 않고 연결만 확인해 남긴다.
+  if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
+    state.check = { at: run.at };
+    for (const name of ['instagram', 'threads']) {
+      try {
+        await connect(name);
+        state.check[name] = '연결됨';
+      } catch (e) {
+        state.check[name] = e.message;
+        failed = true;
+      }
+    }
+    writeFileSync(STATE, `${JSON.stringify(state, null, 2)}\n`);
+    console.log(JSON.stringify(state.check));
+  }
+} else {
   const bad = problems(post);
   if (bad.length) {
     run.error = bad.join(' / ');
