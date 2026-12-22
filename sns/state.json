@@ -1,6 +1,24 @@
 {
-  "posts": {},
-  "runs": [],
+  "posts": {
+    "1223-am-marriage-report": {
+      "instagram": {
+        "id": "17897202117620523",
+        "url": "https://www.instagram.com/p/DhRPcsHFud9/",
+        "at": "2026-12-22T23:33:01.600Z"
+      },
+      "threads": {
+        "id": "17918693583589557",
+        "url": "https://www.threads.com/@nchon.app/post/DhRPekTm29c",
+        "at": "2026-12-22T23:33:14.967Z"
+      }
+    }
+  },
+  "runs": [
+    {
+      "at": "2026-12-22T23:32:19.957Z",
+      "post": "1223-am-marriage-report"
+    }
+  ],
   "check": {
     "at": "2026-12-22T15:18:22.854Z",
     "instagram": "연결됨",
