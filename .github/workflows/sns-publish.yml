@@ -1,0 +1,48 @@
+name: SNS 예약 게시
+
+# 게시글 원고와 사진은 QUEUE_REF 브랜치의 sns/posts 에 있고, 이 작업은 시간이 된 글만 올린다.
+# 두 번째 시각은 앞 실행이 밀리거나 실패했을 때를 위한 재시도다. 이미 올린 글은 다시 올리지 않는다.
+on:
+  schedule:
+    - cron: '10 23 * * *' # 08:10 KST
+    - cron: '10 0 * * *' # 09:10 KST 재시도
+    - cron: '40 11 * * *' # 20:40 KST
+    - cron: '40 12 * * *' # 21:40 KST 재시도
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sns-publish
+  cancel-in-progress: false
+
+env:
+  QUEUE_REF: claude/project-thread-849fpy
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.QUEUE_REF }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node sns/publish.mjs
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          IMAGE_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ env.QUEUE_REF }}/sns/posts
+      - name: 결과 기록
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add sns/state.json sns/tokens.enc.json 2>/dev/null || git add sns/state.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'SNS 게시 결과 기록'
+          for i in 1 2 3; do git pull --rebase origin "$QUEUE_REF" && git push origin "HEAD:$QUEUE_REF" && exit 0; sleep 5; done
+          exit 1

@@ -1,0 +1,140 @@
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dueOf, loadPosts, problems } from './rules.mjs';
+
+const DIR = new URL('.', import.meta.url).pathname;
+const STATE = `${DIR}state.json`;
+const VAULT = `${DIR}tokens.enc.json`;
+const USERNAME = 'nchon.app';
+const { IG_TOKEN, THREADS_TOKEN, IMAGE_BASE } = process.env;
+
+const API = {
+  instagram: { base: 'https://graph.instagram.com', v: 'v24.0', secret: IG_TOKEN, refresh: 'refresh_access_token?grant_type=ig_refresh_token' },
+  threads: { base: 'https://graph.threads.net', v: 'v1.0', secret: THREADS_TOKEN, refresh: 'refresh_access_token?grant_type=th_refresh_token' },
+};
+
+const state = existsSync(STATE) ? JSON.parse(readFileSync(STATE, 'utf8')) : { posts: {}, runs: [] };
+const vault = existsSync(VAULT) ? JSON.parse(readFileSync(VAULT, 'utf8')) : {};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// 새로 받은 토큰은 처음 발급받은 토큰을 열쇠로 잠가 저장한다. 저장소가 공개라서 원문은 절대 남기지 않는다.
+const keyOf = (secret) => createHash('sha256').update(secret).digest();
+function seal(text, secret) {
+  const iv = randomBytes(12);
+  const c = createCipheriv('aes-256-gcm', keyOf(secret), iv);
+  const data = Buffer.concat([c.update(text, 'utf8'), c.final()]);
+  return [iv, c.getAuthTag(), data].map((b) => b.toString('base64')).join('.');
+}
+function open(sealed, secret) {
+  const [iv, tag, data] = sealed.split('.').map((s) => Buffer.from(s, 'base64'));
+  const d = createDecipheriv('aes-256-gcm', keyOf(secret), iv);
+  d.setAuthTag(tag);
+  return Buffer.concat([d.update(data), d.final()]).toString('utf8');
+}
+
+async function call(url, params) {
+  const res = await fetch(url, params ? { method: 'POST', body: new URLSearchParams(params) } : undefined);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || body.error) throw new Error(`${res.status} ${body.error?.message ?? '알 수 없는 오류'}`);
+  return body;
+}
+
+async function tokenFor(name) {
+  const { base, secret, refresh } = API[name];
+  if (!secret) throw new Error('연결 토큰이 없음');
+  const saved = vault[name];
+  let token = secret;
+  // 비밀값을 새로 넣었으면 예전 열쇠로 잠근 토큰은 열리지 않으므로 새 값을 쓴다.
+  try { if (saved) token = open(saved.sealed, secret); } catch { delete vault[name]; }
+  if (!vault[name] || Date.now() - Date.parse(vault[name].at) > 7 * 86400e3) {
+    try {
+      const r = await call(`${base}/${refresh}&access_token=${encodeURIComponent(token)}`);
+      token = r.access_token;
+      vault[name] = { at: new Date().toISOString(), sealed: seal(token, secret) };
+      writeFileSync(VAULT, `${JSON.stringify(vault, null, 2)}\n`);
+    } catch (e) {
+      // 발급 후 24시간이 안 된 토큰은 갱신되지 않는다. 지금 토큰으로 계속하고 다음 실행에서 다시 갱신한다.
+      console.log(`${name} 토큰 갱신 미룸: ${e.message}`);
+    }
+  }
+  return token;
+}
+
+async function waitReady(url, field) {
+  for (let i = 0; i < 20; i++) {
+    const s = (await call(url))[field];
+    if (s === 'FINISHED') return;
+    if (s === 'ERROR' || s === 'EXPIRED') throw new Error(`사진 처리 실패: ${s}`);
+    await sleep(5000);
+  }
+  throw new Error('사진 처리 시간이 너무 오래 걸림');
+}
+
+async function publish(name, post) {
+  const isIg = name === 'instagram';
+  const { base, v } = API[name];
+  const token = await tokenFor(name);
+  const root = `${base}/${v}`;
+  const auth = `access_token=${encodeURIComponent(token)}`;
+  const me = await call(`${root}/me?fields=id,username&${auth}`);
+  if (me.username !== USERNAME) throw new Error('연결된 계정이 nchon.app이 아님');
+
+  const text = isIg ? post.instagram.caption : post.threads.text;
+  const textKey = isIg ? 'caption' : 'text';
+  const list = isIg ? 'media' : 'threads';
+  const recent = await call(`${root}/me/${list}?fields=id,${textKey},permalink&limit=10&${auth}`);
+  const same = recent.data?.find((m) => (m[textKey] ?? '').trim() === text.trim());
+  if (same) return { id: same.id, url: same.permalink, at: new Date().toISOString(), note: '이미 올라가 있어 건너뜀' };
+
+  const images = (isIg ? post.images : post.threads.images ?? []).map((f) => `${IMAGE_BASE}/${post.id}/${f}`);
+  const create = (p) => call(`${root}/me/${list}`, { ...p, access_token: token });
+  const ready = (id) => waitReady(`${root}/${id}?fields=${isIg ? 'status_code' : 'status'}&${auth}`, isIg ? 'status_code' : 'status');
+  const kind = isIg ? {} : { media_type: 'IMAGE' };
+
+  let box;
+  if (images.length === 0) box = await create({ media_type: 'TEXT', text });
+  else if (images.length === 1) box = await create({ ...kind, image_url: images[0], [textKey]: text });
+  else {
+    const children = [];
+    for (const image_url of images) children.push((await create({ ...kind, image_url, is_carousel_item: 'true' })).id);
+    for (const id of children) await ready(id);
+    box = await create({ media_type: 'CAROUSEL', children: children.join(','), [textKey]: text });
+  }
+  await ready(box.id);
+  const done = await call(`${root}/me/${isIg ? 'media_publish' : 'threads_publish'}`, { creation_id: box.id, access_token: token });
+  const info = await call(`${root}/${done.id}?fields=permalink&${auth}`).catch(() => ({}));
+  return { id: done.id, url: info.permalink, at: new Date().toISOString() };
+}
+
+const posts = loadPosts(`${DIR}posts`);
+const post = dueOf(posts, state, Date.now());
+const run = { at: new Date().toISOString(), post: post?.id ?? null };
+let failed = false;
+if (!post) console.log('지금 올릴 글이 없음');
+else {
+  const bad = problems(post);
+  if (bad.length) {
+    run.error = bad.join(' / ');
+    failed = true;
+  } else {
+    state.posts[post.id] ??= {};
+    for (const name of ['instagram', 'threads']) {
+      if (!post[name] || state.posts[post.id][name]) continue;
+      try {
+        state.posts[post.id][name] = await publish(name, post);
+        console.log(`${name} 게시: ${state.posts[post.id][name].url}`);
+      } catch (e) {
+        run[name] = e.message;
+        failed = true;
+      }
+    }
+  }
+}
+if (post) {
+  state.runs = [...state.runs, run].slice(-60);
+  writeFileSync(STATE, `${JSON.stringify(state, null, 2)}\n`);
+}
+if (failed) {
+  console.error(JSON.stringify(run));
+  process.exitCode = 1;
+}
