@@ -9,8 +9,9 @@ const USERNAME = 'nchon.app';
 const { IG_TOKEN, THREADS_TOKEN, IMAGE_BASE } = process.env;
 
 const API = {
-  instagram: { base: 'https://graph.instagram.com', v: 'v24.0', secret: IG_TOKEN, refresh: 'refresh_access_token?grant_type=ig_refresh_token' },
-  threads: { base: 'https://graph.threads.net', v: 'v1.0', secret: THREADS_TOKEN, refresh: 'refresh_access_token?grant_type=th_refresh_token' },
+  // 새 메타 앱은 통합 로그인만 되고, 여기서 받은 인스타 토큰은 만료되지 않아 갱신하지 않는다.
+  instagram: { base: 'https://graph.facebook.com', v: 'v26.0', user: '17841460944890328', secret: IG_TOKEN },
+  threads: { base: 'https://graph.threads.net', v: 'v1.0', user: 'me', secret: THREADS_TOKEN, refresh: 'refresh_access_token?grant_type=th_refresh_token' },
 };
 
 const state = existsSync(STATE) ? JSON.parse(readFileSync(STATE, 'utf8')) : { posts: {}, runs: [] };
@@ -32,16 +33,20 @@ function open(sealed, secret) {
   return Buffer.concat([d.update(data), d.final()]).toString('utf8');
 }
 
+// 메타 오류 문구에는 토큰이 그대로 섞여 나올 수 있고 결과 파일은 공개되므로, 길게 이어진 문자열은 지운다.
+const redact = (text) => text.replace(/[A-Za-z0-9_-]{24,}/g, '(가림)');
+
 async function call(url, params) {
   const res = await fetch(url, params ? { method: 'POST', body: new URLSearchParams(params) } : undefined);
   const body = await res.json().catch(() => ({}));
-  if (!res.ok || body.error) throw new Error(`${res.status} ${body.error?.message ?? '알 수 없는 오류'}`);
+  if (!res.ok || body.error) throw new Error(`${res.status} ${redact(body.error?.message ?? '알 수 없는 오류')}`);
   return body;
 }
 
 async function tokenFor(name) {
   const { base, secret, refresh } = API[name];
   if (!secret) throw new Error('연결 토큰이 없음');
+  if (!refresh) return secret;
   const saved = vault[name];
   let token = secret;
   // 비밀값을 새로 넣었으면 예전 열쇠로 잠근 토큰은 열리지 않으므로 새 값을 쓴다.
@@ -70,24 +75,29 @@ async function waitReady(url, field) {
   throw new Error('사진 처리 시간이 너무 오래 걸림');
 }
 
-async function publish(name, post) {
-  const isIg = name === 'instagram';
-  const { base, v } = API[name];
+async function connect(name) {
+  const { base, v, user } = API[name];
   const token = await tokenFor(name);
   const root = `${base}/${v}`;
   const auth = `access_token=${encodeURIComponent(token)}`;
-  const me = await call(`${root}/me?fields=id,username&${auth}`);
+  const me = await call(`${root}/${user}?fields=id,username&${auth}`);
   if (me.username !== USERNAME) throw new Error('연결된 계정이 nchon.app이 아님');
+  return { user, token, root, auth };
+}
+
+async function publish(name, post) {
+  const isIg = name === 'instagram';
+  const { user, token, root, auth } = await connect(name);
 
   const text = isIg ? post.instagram.caption : post.threads.text;
   const textKey = isIg ? 'caption' : 'text';
   const list = isIg ? 'media' : 'threads';
-  const recent = await call(`${root}/me/${list}?fields=id,${textKey},permalink&limit=10&${auth}`);
+  const recent = await call(`${root}/${user}/${list}?fields=id,${textKey},permalink&limit=10&${auth}`);
   const same = recent.data?.find((m) => (m[textKey] ?? '').trim() === text.trim());
   if (same) return { id: same.id, url: same.permalink, at: new Date().toISOString(), note: '이미 올라가 있어 건너뜀' };
 
   const images = (isIg ? post.images : post.threads.images ?? []).map((f) => `${IMAGE_BASE}/${post.id}/${f}`);
-  const create = (p) => call(`${root}/me/${list}`, { ...p, access_token: token });
+  const create = (p) => call(`${root}/${user}/${list}`, { ...p, access_token: token });
   const ready = (id) => waitReady(`${root}/${id}?fields=${isIg ? 'status_code' : 'status'}&${auth}`, isIg ? 'status_code' : 'status');
   const kind = isIg ? {} : { media_type: 'IMAGE' };
 
@@ -101,7 +111,7 @@ async function publish(name, post) {
     box = await create({ media_type: 'CAROUSEL', children: children.join(','), [textKey]: text });
   }
   await ready(box.id);
-  const done = await call(`${root}/me/${isIg ? 'media_publish' : 'threads_publish'}`, { creation_id: box.id, access_token: token });
+  const done = await call(`${root}/${user}/${isIg ? 'media_publish' : 'threads_publish'}`, { creation_id: box.id, access_token: token });
   const info = await call(`${root}/${done.id}?fields=permalink&${auth}`).catch(() => ({}));
   return { id: done.id, url: info.permalink, at: new Date().toISOString() };
 }
@@ -110,8 +120,24 @@ const posts = loadPosts(`${DIR}posts`);
 const post = dueOf(posts, state, Date.now());
 const run = { at: new Date().toISOString(), post: post?.id ?? null };
 let failed = false;
-if (!post) console.log('지금 올릴 글이 없음');
-else {
+if (!post) {
+  console.log('지금 올릴 글이 없음');
+  // 손으로 실행했을 때는 글을 올리지 않고 연결만 확인해 남긴다.
+  if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
+    state.check = { at: run.at };
+    for (const name of ['instagram', 'threads']) {
+      try {
+        await connect(name);
+        state.check[name] = '연결됨';
+      } catch (e) {
+        state.check[name] = e.message;
+        failed = true;
+      }
+    }
+    writeFileSync(STATE, `${JSON.stringify(state, null, 2)}\n`);
+    console.log(JSON.stringify(state.check));
+  }
+} else {
   const bad = problems(post);
   if (bad.length) {
     run.error = bad.join(' / ');
