@@ -35,6 +35,18 @@
         "url": "https://www.threads.com/@nchon.app/post/DhTzofbmB5L",
         "at": "2026-12-23T23:27:36.928Z"
       }
+    },
+    "1224-pm-titles": {
+      "instagram": {
+        "id": "18225215776357069",
+        "url": "https://www.instagram.com/p/DhVH50_kT0Q/",
+        "at": "2026-12-24T11:43:58.618Z"
+      },
+      "threads": {
+        "id": "18119641634124795",
+        "url": "https://www.threads.com/@nchon.app/post/DhVH7MMjZcF",
+        "at": "2026-12-24T11:44:06.033Z"
+      }
     }
   },
   "runs": [
@@ -49,6 +61,10 @@
     {
       "at": "2026-12-23T23:26:52.646Z",
       "post": "1224-am-allowance"
+    },
+    {
+      "at": "2026-12-24T11:43:12.223Z",
+      "post": "1224-pm-titles"
     }
   ],
   "check": {
