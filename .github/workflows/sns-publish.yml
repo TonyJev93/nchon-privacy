@@ -3,7 +3,11 @@ name: SNS 예약 게시
 # 게시글 원고와 사진은 QUEUE_REF 브랜치의 sns/posts 에 있고, 이 작업은 시간이 된 글만 올린다.
 # GitHub 예약은 몇 시간씩 밀리거나 빠질 수 있다(2026-12-23 아침 예약이 3시간 넘게 밀림).
 # 그래서 하루 종일 20분마다 확인하고, 게시 시각이 지난 글이 있을 때만 올린다. 이미 올린 글은 다시 올리지 않는다.
+# 예약이 6시간 가까이 비는 날도 있어서(12월 24일), 게시 시각에 sns/now.txt를 고쳐 푸시하면 바로 돌게 한다.
 on:
+  push:
+    branches: [claude/project-thread-849fpy]
+    paths: [sns/now.txt]
   schedule:
     - cron: '7,27,47 * * * *'
   workflow_dispatch:
