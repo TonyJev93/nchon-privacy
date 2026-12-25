@@ -71,6 +71,18 @@
         "url": "https://www.threads.com/@nchon.app/post/DhXsbeqoGIA",
         "at": "2026-12-25T11:41:33.475Z"
       }
+    },
+    "1226-am-seollal-train": {
+      "instagram": {
+        "id": "17979783363075288",
+        "url": "https://www.instagram.com/p/DhY7XR1F0Vf/",
+        "at": "2026-12-25T23:11:23.431Z"
+      },
+      "threads": {
+        "id": "18222637858361233",
+        "url": "https://www.threads.com/@nchon.app/post/DhY7YxElBBa",
+        "at": "2026-12-25T23:11:34.840Z"
+      }
     }
   },
   "runs": [
@@ -97,6 +109,10 @@
     {
       "at": "2026-12-25T11:40:57.733Z",
       "post": "1225-pm-safe"
+    },
+    {
+      "at": "2026-12-25T23:10:49.083Z",
+      "post": "1226-am-seollal-train"
     }
   ],
   "check": {
