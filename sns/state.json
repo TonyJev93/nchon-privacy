@@ -59,6 +59,18 @@
         "url": "https://www.threads.com/@nchon.app/post/DhWWlLaFCSJ",
         "at": "2026-12-24T23:11:28.433Z"
       }
+    },
+    "1225-pm-safe": {
+      "instagram": {
+        "id": "18133459043293605",
+        "url": "https://www.instagram.com/p/DhXsaVyD_w8/",
+        "at": "2026-12-25T11:41:27.422Z"
+      },
+      "threads": {
+        "id": "17895707961686938",
+        "url": "https://www.threads.com/@nchon.app/post/DhXsbeqoGIA",
+        "at": "2026-12-25T11:41:33.475Z"
+      }
     }
   },
   "runs": [
@@ -81,6 +93,10 @@
     {
       "at": "2026-12-24T23:10:45.310Z",
       "post": "1225-am-stats"
+    },
+    {
+      "at": "2026-12-25T11:40:57.733Z",
+      "post": "1225-pm-safe"
     }
   ],
   "check": {
