@@ -65,14 +65,14 @@ async function tokenFor(name) {
   return token;
 }
 
-async function waitReady(url, field) {
-  for (let i = 0; i < 20; i++) {
+async function waitReady(url, field, tries = 20) {
+  for (let i = 0; i < tries; i++) {
     const s = (await call(url))[field];
     if (s === 'FINISHED') return;
-    if (s === 'ERROR' || s === 'EXPIRED') throw new Error(`사진 처리 실패: ${s}`);
+    if (s === 'ERROR' || s === 'EXPIRED') throw new Error(`사진·영상 처리 실패: ${s}`);
     await sleep(5000);
   }
-  throw new Error('사진 처리 시간이 너무 오래 걸림');
+  throw new Error('사진·영상 처리 시간이 너무 오래 걸림');
 }
 
 async function connect(name) {
@@ -83,6 +83,21 @@ async function connect(name) {
   const me = await call(`${root}/${user}?fields=id,username&${auth}`);
   if (me.username !== USERNAME) throw new Error('연결된 계정이 nchon.app이 아님');
   return { user, token, root, auth };
+}
+
+// 영상을 올릴 준비만 한다. 이것만으로는 공개되지 않고, 안 쓰면 24시간 뒤 메타에서 사라진다.
+async function prepareVideo(name, post, { user, token, root, auth }) {
+  const isIg = name === 'instagram';
+  const file = (f) => `${IMAGE_BASE}/${post.id}/${f}`;
+  const params = isIg
+    ? { media_type: 'REELS', video_url: file('video.mp4'), cover_url: file('cover.jpg'), share_to_feed: 'true', caption: post.instagram.caption }
+    : { media_type: 'VIDEO', video_url: file('video.mp4'), text: post.threads.text };
+  // AI 표시는 이 단계에서만 붙일 수 있고, 올린 뒤에는 못 붙인다.
+  if (post.ai) params[isIg ? 'is_ai_generated' : 'is_made_with_ai'] = 'true';
+  const box = await call(`${root}/${user}/${isIg ? 'media' : 'threads'}`, { ...params, access_token: token });
+  const field = isIg ? 'status_code' : 'status';
+  await waitReady(`${root}/${box.id}?fields=${field}&${auth}`, field, 60);
+  return box;
 }
 
 async function publish(name, post) {
@@ -102,7 +117,8 @@ async function publish(name, post) {
   const kind = isIg ? {} : { media_type: 'IMAGE' };
 
   let box;
-  if (images.length === 0) box = await create({ media_type: 'TEXT', text });
+  if (post.video) box = await prepareVideo(name, post, { user, token, root, auth });
+  else if (images.length === 0) box = await create({ media_type: 'TEXT', text });
   else if (images.length === 1) box = await create({ ...kind, image_url: images[0], [textKey]: text });
   else {
     const children = [];
@@ -110,10 +126,12 @@ async function publish(name, post) {
     for (const id of children) await ready(id);
     box = await create({ media_type: 'CAROUSEL', children: children.join(','), [textKey]: text });
   }
-  await ready(box.id);
+  if (!post.video) await ready(box.id);
   const done = await call(`${root}/${user}/${isIg ? 'media_publish' : 'threads_publish'}`, { creation_id: box.id, access_token: token });
   const info = await call(`${root}/${done.id}?fields=permalink&${auth}`).catch(() => ({}));
-  return { id: done.id, url: info.permalink, at: new Date().toISOString() };
+  const out = { id: done.id, url: info.permalink, at: new Date().toISOString() };
+  if (isIg && post.ai) out.ai = (await call(`${root}/${done.id}?fields=is_ai_generated&${auth}`).catch(() => ({}))).is_ai_generated ?? '확인 못 함';
+  return out;
 }
 
 const posts = loadPosts(`${DIR}posts`);
@@ -122,6 +140,22 @@ const run = { at: new Date().toISOString(), post: post?.id ?? null };
 let failed = false;
 if (!post) {
   console.log('지금 올릴 글이 없음');
+  // 앞으로 올릴 영상은 메타가 받아 주는지 미리 한 번 시험한다(공개되지 않음).
+  for (const p of posts.filter((x) => x.video && Date.parse(x.at) > Date.now() && !state.videoCheck?.[x.id])) {
+    const result = { at: new Date().toISOString() };
+    for (const name of ['instagram', 'threads']) {
+      if (!p[name]) continue;
+      try {
+        await prepareVideo(name, p, await connect(name));
+        result[name] = '통과';
+      } catch (e) {
+        result[name] = e.message;
+      }
+    }
+    state.videoCheck = { ...state.videoCheck, [p.id]: result };
+    writeFileSync(STATE, `${JSON.stringify(state, null, 2)}\n`);
+    console.log(p.id, JSON.stringify(result));
+  }
   // 손으로 실행했을 때는 글을 올리지 않고 연결만 확인해 남긴다.
   if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
     state.check = { at: run.at };
