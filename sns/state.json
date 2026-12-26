@@ -83,6 +83,18 @@
         "url": "https://www.threads.com/@nchon.app/post/DhY7YxElBBa",
         "at": "2026-12-25T23:11:34.840Z"
       }
+    },
+    "1226-pm-ten-things": {
+      "instagram": {
+        "id": "17938805898422516",
+        "url": "https://www.instagram.com/p/DhaRM4HDib9/",
+        "at": "2026-12-26T11:41:25.083Z"
+      },
+      "threads": {
+        "id": "18110914049575496",
+        "url": "https://www.threads.com/@nchon.app/post/DhaROGdERRc",
+        "at": "2026-12-26T11:41:32.158Z"
+      }
     }
   },
   "runs": [
@@ -113,6 +125,10 @@
     {
       "at": "2026-12-25T23:10:49.083Z",
       "post": "1226-am-seollal-train"
+    },
+    {
+      "at": "2026-12-26T11:40:54.577Z",
+      "post": "1226-pm-ten-things"
     }
   ],
   "check": {
