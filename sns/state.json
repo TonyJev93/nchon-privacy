@@ -95,6 +95,18 @@
         "url": "https://www.threads.com/@nchon.app/post/DhaROGdERRc",
         "at": "2026-12-26T11:41:32.158Z"
       }
+    },
+    "1227-am-holidays-2027": {
+      "instagram": {
+        "id": "18115247621185533",
+        "url": "https://www.instagram.com/p/DhbgI33Hlyh/",
+        "at": "2026-12-26T23:11:15.930Z"
+      },
+      "threads": {
+        "id": "18142402792649478",
+        "url": "https://www.threads.com/@nchon.app/post/DhbgKtNFOwA",
+        "at": "2026-12-26T23:11:26.050Z"
+      }
     }
   },
   "runs": [
@@ -129,6 +141,10 @@
     {
       "at": "2026-12-26T11:40:54.577Z",
       "post": "1226-pm-ten-things"
+    },
+    {
+      "at": "2026-12-26T23:10:41.388Z",
+      "post": "1227-am-holidays-2027"
     }
   ],
   "check": {
