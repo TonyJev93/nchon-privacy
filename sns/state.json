@@ -119,6 +119,18 @@
         "url": "https://www.threads.com/@nchon.app/post/Dhc1_bYFnCf",
         "at": "2026-12-27T11:41:23.692Z"
       }
+    },
+    "1228-am-parents-deduction": {
+      "instagram": {
+        "id": "18175248295479889",
+        "url": "https://www.instagram.com/p/DheE-osj0q9/",
+        "at": "2026-12-27T23:11:39.512Z"
+      },
+      "threads": {
+        "id": "18137503285818479",
+        "url": "https://www.threads.com/@nchon.app/post/DheFAcmAQEJ",
+        "at": "2026-12-27T23:11:51.656Z"
+      }
     }
   },
   "runs": [
@@ -161,6 +173,10 @@
     {
       "at": "2026-12-27T11:40:46.926Z",
       "post": "1227-pm-promise-first"
+    },
+    {
+      "at": "2026-12-27T23:11:02.018Z",
+      "post": "1228-am-parents-deduction"
     }
   ],
   "check": {
