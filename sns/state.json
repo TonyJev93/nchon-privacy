@@ -144,6 +144,18 @@
         "url": "https://www.threads.com/@nchon.app/post/Dhfa2fdMEqK",
         "at": "2026-12-28T11:42:17.114Z"
       }
+    },
+    "1229-am-ten-questions": {
+      "instagram": {
+        "id": "17967016869257977",
+        "url": "https://www.instagram.com/p/Dhgpy4yj3He/",
+        "at": "2026-12-28T23:11:50.586Z"
+      },
+      "threads": {
+        "id": "18003477996107777",
+        "url": "https://www.threads.com/@nchon.app/post/Dhgp0sUgYIe",
+        "at": "2026-12-28T23:12:03.047Z"
+      }
     }
   },
   "runs": [
@@ -194,6 +206,10 @@
     {
       "at": "2026-12-28T11:41:01.235Z",
       "post": "1228-pm-nagging-order"
+    },
+    {
+      "at": "2026-12-28T23:11:11.255Z",
+      "post": "1229-am-ten-questions"
     }
   ],
   "check": {
