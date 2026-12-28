@@ -131,6 +131,19 @@
         "url": "https://www.threads.com/@nchon.app/post/DheFAcmAQEJ",
         "at": "2026-12-27T23:11:51.656Z"
       }
+    },
+    "1228-pm-nagging-order": {
+      "instagram": {
+        "id": "18122372563820442",
+        "url": "https://www.instagram.com/reel/DhfaxsoBgXZ/",
+        "at": "2026-12-28T11:41:44.358Z",
+        "ai": true
+      },
+      "threads": {
+        "id": "18188879308438904",
+        "url": "https://www.threads.com/@nchon.app/post/Dhfa2fdMEqK",
+        "at": "2026-12-28T11:42:17.114Z"
+      }
     }
   },
   "runs": [
@@ -177,6 +190,10 @@
     {
       "at": "2026-12-27T23:11:02.018Z",
       "post": "1228-am-parents-deduction"
+    },
+    {
+      "at": "2026-12-28T11:41:01.235Z",
+      "post": "1228-pm-nagging-order"
     }
   ],
   "check": {
