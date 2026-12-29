@@ -168,6 +168,13 @@
         "url": "https://www.threads.com/@nchon.app/post/Dhh_niGFgFH",
         "at": "2026-12-29T11:41:43.534Z"
       }
+    },
+    "1230-am-newyear-message": {
+      "instagram": {
+        "id": "18094083839282082",
+        "url": "https://www.instagram.com/p/DhjOjtbDyOJ/",
+        "at": "2026-12-29T23:11:28.023Z"
+      }
     }
   },
   "runs": [
@@ -226,6 +233,11 @@
     {
       "at": "2026-12-29T11:40:54.745Z",
       "post": "1229-pm-lunar-birthday"
+    },
+    {
+      "at": "2026-12-29T23:11:03.755Z",
+      "post": "1230-am-newyear-message",
+      "threads": "400 The requested resource does not exist"
     }
   ],
   "check": {
