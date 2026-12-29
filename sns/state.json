@@ -174,6 +174,11 @@
         "id": "18094083839282082",
         "url": "https://www.instagram.com/p/DhjOjtbDyOJ/",
         "at": "2026-12-29T23:11:28.023Z"
+      },
+      "threads": {
+        "id": "17987991297141268",
+        "url": "https://www.threads.com/@nchon.app/post/DhjOufVgSAA",
+        "at": "2026-12-29T23:12:54.136Z"
       }
     }
   },
@@ -238,6 +243,10 @@
       "at": "2026-12-29T23:11:03.755Z",
       "post": "1230-am-newyear-message",
       "threads": "400 The requested resource does not exist"
+    },
+    {
+      "at": "2026-12-29T23:12:47.368Z",
+      "post": "1230-am-newyear-message"
     }
   ],
   "check": {
