@@ -156,6 +156,18 @@
         "url": "https://www.threads.com/@nchon.app/post/Dhgp0sUgYIe",
         "at": "2026-12-28T23:12:03.047Z"
       }
+    },
+    "1229-pm-lunar-birthday": {
+      "instagram": {
+        "id": "18095918036249780",
+        "url": "https://www.instagram.com/p/Dhh_l72lA6d/",
+        "at": "2026-12-29T11:41:31.904Z"
+      },
+      "threads": {
+        "id": "17907586980378999",
+        "url": "https://www.threads.com/@nchon.app/post/Dhh_niGFgFH",
+        "at": "2026-12-29T11:41:43.534Z"
+      }
     }
   },
   "runs": [
@@ -210,6 +222,10 @@
     {
       "at": "2026-12-28T23:11:11.255Z",
       "post": "1229-am-ten-questions"
+    },
+    {
+      "at": "2026-12-29T11:40:54.745Z",
+      "post": "1229-pm-lunar-birthday"
     }
   ],
   "check": {
