@@ -181,7 +181,12 @@ if (!post) {
     for (const name of ['instagram', 'threads']) {
       if (!post[name] || state.posts[post.id][name]) continue;
       try {
-        state.posts[post.id][name] = await publish(name, post);
+        // 메타가 잠깐 오류를 낼 때가 있어 한 번 더 시도한다. 이미 올라간 글은 publish가 찾아서 건너뛴다.
+        state.posts[post.id][name] = await publish(name, post).catch(async (e) => {
+          console.log(`${name} 다시 시도: ${e.message}`);
+          await sleep(30000);
+          return publish(name, post);
+        });
         console.log(`${name} 게시: ${state.posts[post.id][name].url}`);
       } catch (e) {
         run[name] = e.message;
