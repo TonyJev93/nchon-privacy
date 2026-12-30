@@ -193,6 +193,18 @@
         "url": "https://www.threads.com/@nchon.app/post/DhkkciVpYWz",
         "at": "2026-12-30T11:42:19.706Z"
       }
+    },
+    "1231-am-couple-money": {
+      "instagram": {
+        "id": "17869451178695702",
+        "url": "https://www.instagram.com/p/DhlzYhtD5ou/",
+        "at": "2026-12-30T23:11:50.331Z"
+      },
+      "threads": {
+        "id": "17937705639427184",
+        "url": "https://www.threads.com/@nchon.app/post/DhlzaXmj1hy",
+        "at": "2026-12-30T23:12:01.755Z"
+      }
     }
   },
   "runs": [
@@ -264,6 +276,10 @@
     {
       "at": "2026-12-30T11:41:05.430Z",
       "post": "1230-pm-mom-name"
+    },
+    {
+      "at": "2026-12-30T23:11:07.611Z",
+      "post": "1231-am-couple-money"
     }
   ],
   "check": {
