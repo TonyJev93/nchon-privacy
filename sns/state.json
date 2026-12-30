@@ -180,6 +180,19 @@
         "url": "https://www.threads.com/@nchon.app/post/DhjOufVgSAA",
         "at": "2026-12-29T23:12:54.136Z"
       }
+    },
+    "1230-pm-mom-name": {
+      "instagram": {
+        "id": "18125895386092930",
+        "url": "https://www.instagram.com/reel/DhkkXnBPVDo/",
+        "at": "2026-12-30T11:41:46.113Z",
+        "ai": true
+      },
+      "threads": {
+        "id": "18128533930989582",
+        "url": "https://www.threads.com/@nchon.app/post/DhkkciVpYWz",
+        "at": "2026-12-30T11:42:19.706Z"
+      }
     }
   },
   "runs": [
@@ -247,6 +260,10 @@
     {
       "at": "2026-12-29T23:12:47.368Z",
       "post": "1230-am-newyear-message"
+    },
+    {
+      "at": "2026-12-30T11:41:05.430Z",
+      "post": "1230-pm-mom-name"
     }
   ],
   "check": {
