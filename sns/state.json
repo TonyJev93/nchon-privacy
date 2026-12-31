@@ -218,6 +218,19 @@
         "url": "https://www.threads.com/@nchon.app/post/DhnJQIqh_YT",
         "at": "2026-12-31T11:42:44.772Z"
       }
+    },
+    "0101-am-holiday-morning": {
+      "instagram": {
+        "id": "18348347719278119",
+        "url": "https://www.instagram.com/reel/DhoYIbzNhB_/",
+        "at": "2026-12-31T23:11:36.019Z",
+        "ai": true
+      },
+      "threads": {
+        "id": "18168589702450284",
+        "url": "https://www.threads.com/@nchon.app/post/DhoYMKqI35a",
+        "at": "2026-12-31T23:12:13.888Z"
+      }
     }
   },
   "runs": [
@@ -297,6 +310,10 @@
     {
       "at": "2026-12-31T11:40:58.074Z",
       "post": "1231-pm-newyear-home"
+    },
+    {
+      "at": "2026-12-31T23:11:03.924Z",
+      "post": "0101-am-holiday-morning"
     }
   ],
   "check": {
