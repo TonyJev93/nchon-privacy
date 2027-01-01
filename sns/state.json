@@ -231,6 +231,18 @@
         "url": "https://www.threads.com/@nchon.app/post/DhoYMKqI35a",
         "at": "2026-12-31T23:12:13.888Z"
       }
+    },
+    "0101-pm-newyear-taboo": {
+      "instagram": {
+        "id": "18113032331528482",
+        "url": "https://www.instagram.com/p/Dhpt83QIXPg/",
+        "at": "2027-01-01T11:41:14.552Z"
+      },
+      "threads": {
+        "id": "18027104195731169",
+        "url": "https://www.threads.com/@nchon.app/post/Dhpt-BllPbq",
+        "at": "2027-01-01T11:41:26.436Z"
+      }
     }
   },
   "runs": [
@@ -314,6 +326,10 @@
     {
       "at": "2026-12-31T23:11:03.924Z",
       "post": "0101-am-holiday-morning"
+    },
+    {
+      "at": "2027-01-01T11:40:44.966Z",
+      "post": "0101-pm-newyear-taboo"
     }
   ],
   "check": {
