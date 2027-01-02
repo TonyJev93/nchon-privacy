@@ -255,6 +255,19 @@
         "url": "https://www.threads.com/@nchon.app/post/Dhq89z6o-F_",
         "at": "2027-01-01T23:11:43.250Z"
       }
+    },
+    "0102-pm-brother-in-law": {
+      "instagram": {
+        "id": "18137095159762555",
+        "url": "https://www.instagram.com/reel/DhsS0RvBWRX/",
+        "at": "2027-01-02T11:42:18.766Z",
+        "ai": true
+      },
+      "threads": {
+        "id": "18127290557065318",
+        "url": "https://www.threads.com/@nchon.app/post/DhsS5PRh08R",
+        "at": "2027-01-02T11:42:54.362Z"
+      }
     }
   },
   "runs": [
@@ -346,6 +359,10 @@
     {
       "at": "2027-01-01T23:11:01.817Z",
       "post": "0102-am-big-birthday"
+    },
+    {
+      "at": "2027-01-02T11:40:43.260Z",
+      "post": "0102-pm-brother-in-law"
     }
   ],
   "check": {
